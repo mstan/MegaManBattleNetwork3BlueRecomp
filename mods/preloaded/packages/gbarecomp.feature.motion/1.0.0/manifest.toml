@@ -1,0 +1,54 @@
+format_version = 1
+id = "gbarecomp.feature.motion"
+version = "1.0.0"
+name = "Frame interpolation"
+description = "Smooth scrolling and movement in town and on the Internet. Battles keep their original timing."
+author = "gbarecomp"
+license = "MIT"
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "mmbn3-blue-us"
+rom_sha1 = "3d21905b6e860d39a00ba643779776de4c73c411"
+
+[[feature]]
+id = "frame-rate"
+name = "Frame interpolation"
+group = "Presentation"
+default_enabled = true
+
+[[option]]
+feature = "frame-rate"
+id = "rate"
+label = "Frame rate"
+type = "choice"
+default = "display"
+
+[[option.choice]]
+value = "display"
+label = "Display refresh"
+
+[[option.choice]]
+value = "60"
+label = "60 FPS"
+
+[[option.choice]]
+value = "120"
+label = "120 FPS"
+
+[[option.choice]]
+value = "144"
+label = "144 FPS"
+
+[[option.choice]]
+value = "165"
+label = "165 FPS"
+
+[[option.choice]]
+value = "240"
+label = "240 FPS"
+
+[[option.choice]]
+value = "360"
+label = "360 FPS"
