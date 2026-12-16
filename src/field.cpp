@@ -11,6 +11,7 @@
 #include <cstring>
 
 namespace gbarecomp {
+int white_score(unsigned, unsigned, unsigned*);
 namespace {
 using Byte = std::uint8_t;
 using Word = std::uint16_t;
@@ -25,7 +26,9 @@ int signed_half(const Byte* p) { return int(half(p) ^ 0x8000) - 0x8000; }
 // switches the parent dispatcher to battle only after the fade.
 bool field_active(const Byte* ram) {
     const auto mode = ram[0x1880];
-    return ram[0x97F8] == 4 && (mode == 8 || mode == 12 || mode == 24) && ram[0x1883] == 0;
+    // Doorways and stairs use 0x10 until the map has faded out.
+    return ram[0x97F8] == 4 && (mode == 8 || mode == 12 || mode == 16 || mode == 24) &&
+           ram[0x1883] == 0;
 }
 
 struct Field {
@@ -124,6 +127,7 @@ const Piece* find_piece(Word a0, Word a1, Word a2) {
     return nullptr;
 }
 int bounds(unsigned pc, unsigned value, unsigned* out) {
+    if (pc >= 0x08000000) return white_score(pc, value, out);
     if (!field.ready || !enabled) return 0;
     switch (pc) {
     // 03006298 tests each component and also has a single-anchor path.
@@ -222,6 +226,8 @@ void frame_request(RunOptions::PresentationRequest* request) {
     request->black_bars = request->native_view;
 }
 }
+
+void install_blue_immediates() { g_runtime_thumb_alu_imm_override = bounds; }
 
 void configure_field_view(RunOptions& game) {
     gba_mod_register_reset_callback(reset);

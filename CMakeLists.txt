@@ -7,5 +7,5 @@ include("${GBARECOMP_ROOT}/cmake/GbaGame.cmake")
 gbarecomp_add_game(${PROJECT_NAME}
     CONFIG game.toml
     SYMBOLS config/entries.tsv
-    SOURCES src/blue.cpp src/field.cpp
+    SOURCES src/blue.cpp src/field.cpp src/white.cpp
     WINDOW_TITLE "Mega Man Battle Network 3 Blue")

@@ -1,0 +1,24 @@
+format_version = 1
+id = "mmbn3-blue.event-chips"
+version = "1.0.0"
+name = "Grant all event chips"
+description = "Get BassGS X and Punk P when you enter the field. Only missing chips are added. Save in-game to keep them."
+author = "mstan"
+license = "MIT"
+resolver = "declarative"
+save_compatibility = "backup"
+
+[[target]]
+game_id = "mmbn3-blue-us"
+rom_sha1 = "3d21905b6e860d39a00ba643779776de4c73c411"
+
+[[feature]]
+id = "event-chips"
+name = "Grant all event chips"
+description = "Get BassGS X and Punk P when you enter the field. Only missing chips are added. Save in-game to keep them."
+group = "Extras"
+default_enabled = false
+
+[[plugin]]
+feature = "event-chips"
+id = "mmbn3-blue.event-chips"

@@ -64,3 +64,28 @@ addr = 0x0300637C
 addr = 0x0300641C
 [[thumb_alu_immediate_override]]
 addr = 0x0300663E
+
+# Natural Style Change scoring, advancement and tie candidates.
+[[thumb_alu_immediate_override]]
+addr = 0x08015E2A
+[[thumb_alu_immediate_override]]
+addr = 0x08015EAC
+[[thumb_alu_immediate_override]]
+addr = 0x08015CE6
+[[thumb_alu_immediate_override]]
+addr = 0x08015D0A
+
+[[mod_function_hook]]
+addr = 0x080046A4
+mode = "thumb"
+note = "Apply one-time rewards and DNN dialogue in the interactive field"
+
+[[mod_function_hook]]
+addr = 0x0801469E
+mode = "thumb"
+note = "DNN follow-up battle formation"
+
+[[mod_function_hook]]
+addr = 0x0812C590
+mode = "thumb"
+note = "Keep the DNN follow-up separate from BowlMan progression"

@@ -2,6 +2,7 @@
 
 namespace gbarecomp {
 void configure_field_view(RunOptions&);
+void configure_white(RunOptions&);
 namespace {
 // US revision 0 dispatch at 080002F6 and 080046A4. Only the interactive
 // field substate can share positions. The high byte changes on jack-in and
@@ -24,6 +25,7 @@ void configure_blue(RunOptions& game, bool) {
     game.launcher_native_save_bytes = 32768;
     game.launcher_expose_widescreen = false;
     configure_field_view(game);
+    configure_white(game);
     game.motion_scene = field_scene;
     game.motion_backgrounds = 0xE; // BG0 holds fixed text and interface tiles.
 }

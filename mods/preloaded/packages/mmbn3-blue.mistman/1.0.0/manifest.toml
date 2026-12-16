@@ -1,0 +1,47 @@
+format_version = 1
+id = "mmbn3-blue.mistman"
+version = "1.0.0"
+name = "MistMan follow-up"
+description = "After defeating BowlMan, talk to MistMan at the DNN battle console. Choose BowlMan below to play his original rematches."
+author = "mstan"
+license = "MIT"
+resolver = "declarative"
+save_compatibility = "backup"
+
+[[target]]
+game_id = "mmbn3-blue-us"
+rom_sha1 = "3d21905b6e860d39a00ba643779776de4c73c411"
+
+[[feature]]
+id = "mistman"
+name = "MistMan follow-up"
+description = "After defeating BowlMan, talk to MistMan at the DNN battle console. Choose BowlMan below to play his original rematches."
+group = "Extras"
+default_enabled = false
+
+[[plugin]]
+feature = "mistman"
+id = "mmbn3-blue.mistman"
+
+[[option]]
+feature = "mistman"
+id = "boss"
+label = "Opponent"
+type = "choice"
+default = "mist"
+
+[[option.choice]]
+value = "mist"
+label = "MistMan"
+
+[[option.choice]]
+value = "alpha"
+label = "MistMan Alpha"
+
+[[option.choice]]
+value = "beta"
+label = "MistMan Beta"
+
+[[option.choice]]
+value = "bowl"
+label = "BowlMan (original rematches)"
