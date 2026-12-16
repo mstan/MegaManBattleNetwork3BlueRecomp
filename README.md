@@ -19,7 +19,7 @@ progress. Restoring the backup manually would roll back later progress.
 - **Ground Style** can be earned through Style Change alongside Shadow.
   If you turn it off while training Ground, **Play** asks before ending
   that training. Choose **Cancel** to go back and re-enable the mod, or
-  **Continue and Play** to keep the style and start looking for another.
+  **Continue** to keep the style and start looking for another.
   Save in-game to keep that change. Collected chips stay yours.
 - **MistMan follow-up** lets you challenge MistMan at the DNN battle console
   after defeating BowlMan. Select BowlMan for the original rematches.
