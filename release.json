@@ -1,0 +1,18 @@
+{
+  "name": "Mega Man Battle Network 3 Blue",
+  "repository": "mstan/MegaManBattleNetwork3BlueRecomp",
+  "version": "0.1.0",
+  "target": "MegaManBattleNetwork3BlueRecomp",
+  "default_variant": "usa",
+  "variants": {
+    "usa": {
+      "rom_sha1": "3d21905b6e860d39a00ba643779776de4c73c411",
+      "config": "game.toml"
+    }
+  },
+  "package": "gbarecomp.feature.gameplay-diagnostics",
+  "artwork": null,
+  "icon": null,
+  "docs": null,
+  "launcher": null
+}

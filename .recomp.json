@@ -1,0 +1,14 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Mega Man Battle Network 3 Blue",
+  "system": "GBA",
+  "type": "recomp",
+  "toolchain": "gbarecomp",
+  "status": "exploring",
+  "project": "MegaManBattleNetwork3BlueRecomp",
+  "original": {
+    "region": "USA",
+    "serial": "A3XE",
+    "sha1": "3d21905b6e860d39a00ba643779776de4c73c411"
+  }
+}

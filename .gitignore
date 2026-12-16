@@ -1,0 +1,15 @@
+/build*/
+/generated/
+/roms/
+/saves/
+/diagnostics/
+*.gba
+*.sav
+*.state
+*.zip
+*.bin
+*.exe
+*.dll
+*.log
+*.ini
+__pycache__/

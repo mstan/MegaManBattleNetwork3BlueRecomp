@@ -1,0 +1,19 @@
+format_version = 1
+id = "gbarecomp.feature.gameplay-diagnostics"
+version = "1.0.0"
+name = "Gameplay Diagnostics"
+description = "Record inputs locally so you can replay a session when investigating a problem."
+author = "gbarecomp"
+license = "MIT"
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "mmbn3-blue-us"
+rom_sha1 = "3d21905b6e860d39a00ba643779776de4c73c411"
+
+[[feature]]
+id = "record-gameplay"
+name = "Record gameplay"
+group = "Diagnostics"
+default_enabled = true

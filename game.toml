@@ -1,0 +1,44 @@
+[game]
+name = "Mega Man Battle Network 3 Blue"
+short_name = "mmbn3_blue"
+
+[rom]
+sha1 = "3d21905b6e860d39a00ba643779776de4c73c411"
+crc32 = "c0c780f9"
+
+[program]
+name = "Mega Man Battle Network 3 Blue"
+id = "A3XE"
+load_address = 0x08000000
+entry_pc = 0x08000000
+size = 0x800000
+# Include the startup, field, battle and sound code in callback discovery.
+aot_scan_start = 0x080000C0
+aot_scan_end = 0x08135000
+
+[identity]
+sha1 = "3d21905b6e860d39a00ba643779776de4c73c411"
+
+[save]
+path = "MMBN3Blue.sav"
+type = "sram"
+size = 32768
+
+# The startup loop at 08000138 copies the interrupt handler and helpers
+# before installing the IRQ vector. The handler switches to system mode,
+# calls the selected callback and returns to ARM code at 03005F00.
+[[code_copy]]
+name = "interrupt_and_work_ram"
+source_start = 0x08235F00
+runtime_start = 0x03005E00
+size = 0x17AC
+
+[[extra_func]]
+addr = 0x03005E00
+mode = "arm"
+name = "irq_dispatch"
+
+[[extra_func]]
+addr = 0x03005F00
+mode = "arm"
+name = "irq_restore"
