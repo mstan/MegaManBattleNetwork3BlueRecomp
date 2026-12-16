@@ -3,7 +3,10 @@
 #include "gba_bus.h"
 #include "gba_ppu.h"
 #include "mod_runtime.h"
+#include "runtime_arm.h"
 
+#include <algorithm>
+#include <array>
 #include <cstdint>
 #include <cstring>
 
@@ -18,17 +21,19 @@ unsigned half(const Byte* p) { return p[0] | (unsigned(p[1]) << 8); }
 unsigned word(const Byte* p) { return half(p) | (half(p+2) << 16); }
 int signed_half(const Byte* p) { return int(half(p) ^ 0x8000) - 0x8000; }
 
-// Dispatch tables at 0800032C and 080046C4. The PET, cutscenes, jack-in,
-// battle transition and chip grid must never use stale field geometry.
+// The PET and the fade into combat still render the map. 080048CC
+// switches the parent dispatcher to battle only after the fade.
 bool field_active(const Byte* ram) {
-    return ram[0x97F8] == 4 && ram[0x1880] == 8 && ram[0x1883] == 0;
+    const auto mode = ram[0x1880];
+    return ram[0x97F8] == 4 && (mode == 8 || mode == 12 || mode == 24) && ram[0x1883] == 0;
 }
 
 struct Field {
     const Byte* layer[4]{};
     int width = 0, height = 0;
     int x = 0, y = 0;
-    int left = 0, top = 0;
+    int left = 0, top = 0, right = 0, bottom = 0;
+    bool menu = false;
     bool cyber = false;
     bool ready = false;
 };
@@ -74,6 +79,9 @@ Field current_field(const ExtendedViewFrameInfo& frame) {
     f.y = unwrap(signed_half(ram+0x8F56), half(frame.io+26)) + (f.height/2 - 10)*8;
     f.left = int(frame.extra_left);
     f.top = int(frame.extra_top);
+    f.right = int(frame.extra_right);
+    f.bottom = int(frame.extra_bottom);
+    f.menu = ram[0x1880] == 24;
     f.ready = true;
     return f;
 }
@@ -90,19 +98,80 @@ int tile(int bg, int x, int y, Word* entry) {
     return gba::kWsTilemapReplace;
 }
 
-bool hud(int slot, Word attr) {
-    return slot < 6 && (attr & 0xF000) == 0xC000 && (attr & 1023) >= 0x390;
+// Dialogue portraits and the text cursor can precede the PET and HP
+// pieces in OAM. Identify the field HUD independently of sort order.
+bool hud(Word a0, Word a1, Word a2) {
+    return !field.menu && (a2 & 0xfc00) == 0xc400 && (a2 & 1023) >= 0x390 &&
+           (a0 & 255) < 24 && (a1 & 511) < 64;
 }
-int object_x(int slot, Word, Word a1, Word a2, int* x) {
-    if (!field.ready) return 0;
-    const int raw = a1 & 511;
-    *x = hud(slot,a2) ? raw - field.left : (raw < 376 ? raw : raw - 512);
+
+// OAM can only encode 9 x bits and 8 y bits. Retain the signed projection
+// until the sorted sprite reaches the presenter, including across VBlank.
+struct Anchor { unsigned address = 0; int y = 0; };
+struct Piece { unsigned attr = 0, tile = 0; int x = 0, y = 0; };
+std::array<Anchor,128> anchors{};
+std::array<Piece,256> pieces{};
+unsigned cursor = 0;
+int unwrap_near(int center, unsigned raw, unsigned span) {
+    return center + int((raw - unsigned(center) + span/2) & (span-1)) - int(span/2);
+}
+const Piece* find_piece(Word a0, Word a1, Word a2) {
+    const unsigned attr = unsigned(a0) | (unsigned(a1)<<16);
+    for (unsigned i=0; i<pieces.size(); ++i) {
+        const auto& piece = pieces[(cursor-1-i) % pieces.size()];
+        if (piece.tile == a2 && piece.attr == attr && a2) return &piece;
+    }
+    return nullptr;
+}
+int bounds(unsigned pc, unsigned value, unsigned* out) {
+    if (!field.ready || !enabled) return 0;
+    switch (pc) {
+    // 03006298 tests each component and also has a single-anchor path.
+    case 0x03006326: case 0x03006362: *out = value + field.left; break;
+    case 0x03006330: case 0x0300636C: *out = value + field.right; break;
+    case 0x03006344: case 0x03006372: *out = value + field.top; break;
+    case 0x0300634E: case 0x0300637C: *out = value + field.bottom; break;
+    case 0x0300641C: {
+        const auto sprite = g_cpu.R[5];
+        anchors[(sprite>>3)%anchors.size()] = {sprite, int(g_cpu.R[6]+value)};
+        return 0;
+    }
+    case 0x0300663E: {
+        const auto sprite = g_cpu.R[9];
+        const auto& anchor = anchors[(sprite>>3)%anchors.size()];
+        if (sprite < 0x02000000 || sprite > 0x0203fff0 || anchor.address != sprite)
+            return 0;
+        auto* bus = active_bus();
+        if (!bus || !field_active(bus->ewram_ptr())) return 0;
+        const auto* object = bus->ewram_ptr() + (sprite-0x02000000);
+        const unsigned attr = g_cpu.R[0];
+        pieces[cursor++ % pieces.size()] = {attr, g_cpu.R[1] & 65535,
+            unwrap_near(signed_half(object+12),attr>>16,512),
+            unwrap_near(anchor.y,attr,256)};
+        // 0802270C rejects depth outside the two 512-entry world lists.
+        // Keep existing order in the center and clamp the added margins.
+        const int depth = int(g_cpu.R[3] + value);
+        *out = unsigned(std::clamp(depth,0,511)) - g_cpu.R[3];
+        break;
+    }
+    default: return 0;
+    }
     return 1;
 }
-int object_y(int slot, Word a0, Word, Word a2, int* y) {
+int object_x(int, Word a0, Word a1, Word a2, int* x) {
+    if (!field.ready) return 0;
+    const int raw = a1 & 511;
+    if (hud(a0,a1,a2)) *x = raw - field.left;
+    else if (auto* part = find_piece(a0,a1,a2)) *x = part->x;
+    else *x = raw < 376 ? raw : raw - 512;
+    return 1;
+}
+int object_y(int, Word a0, Word a1, Word a2, int* y) {
     if (!field.ready || !(a2 & 1023)) return 0;
     const int raw = a0 & 255;
-    *y = hud(slot,a2) ? raw - field.top : (raw < 208 ? raw : raw - 256);
+    if (hud(a0,a1,a2)) *y = raw - field.top;
+    else if (auto* part = find_piece(a0,a1,a2)) *y = part->y;
+    else *y = raw < 208 ? raw : raw - 256;
     return 1;
 }
 
@@ -114,6 +183,9 @@ void activate() {
 }
 void reset() {
     enabled = false;
+    if (g_runtime_thumb_alu_imm_override == bounds) g_runtime_thumb_alu_imm_override = nullptr;
+    anchors = {};
+    pieces = {};
     field = {};
     if (gba::g_ws_tilemap_provider == tile) {
         gba::g_ws_tilemap_provider = nullptr;
@@ -127,6 +199,7 @@ void reset() {
 }
 void install(std::uint32_t, std::uint32_t) {
     if (!enabled) return;
+    g_runtime_thumb_alu_imm_override = bounds;
     gba::g_ws_tilemap_provider = tile;
     gba::g_ws_obj_attr_x_provider = object_x;
     gba::g_ws_obj_attr_y_provider = object_y;
@@ -135,6 +208,12 @@ void install(std::uint32_t, std::uint32_t) {
 }
 void update(const ExtendedViewFrameInfo* frame) {
     if (!enabled || !frame) return;
+    static uint64_t epoch = 0;
+    if (epoch != frame->state_epoch || !field.ready) {
+        anchors = {};
+        pieces = {};
+        epoch = frame->state_epoch;
+    }
     field = current_field(*frame);
     gba::g_ws_pillarbox = !field.ready;
 }

@@ -42,3 +42,25 @@ name = "irq_dispatch"
 addr = 0x03005F00
 mode = "arm"
 name = "irq_restore"
+
+# Sprite bounds, projection and sort bucket in the field renderer.
+[[thumb_alu_immediate_override]]
+addr = 0x03006326
+[[thumb_alu_immediate_override]]
+addr = 0x03006330
+[[thumb_alu_immediate_override]]
+addr = 0x03006344
+[[thumb_alu_immediate_override]]
+addr = 0x0300634E
+[[thumb_alu_immediate_override]]
+addr = 0x03006362
+[[thumb_alu_immediate_override]]
+addr = 0x0300636C
+[[thumb_alu_immediate_override]]
+addr = 0x03006372
+[[thumb_alu_immediate_override]]
+addr = 0x0300637C
+[[thumb_alu_immediate_override]]
+addr = 0x0300641C
+[[thumb_alu_immediate_override]]
+addr = 0x0300663E
