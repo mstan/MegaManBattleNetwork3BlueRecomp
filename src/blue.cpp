@@ -1,6 +1,7 @@
 #include "game_entry.h"
 
 namespace gbarecomp {
+void configure_field_view(RunOptions&);
 namespace {
 void configure_blue(RunOptions& game, bool) {
     game.builtin_game_name = "Mega Man Battle Network 3 Blue";
@@ -12,6 +13,7 @@ void configure_blue(RunOptions& game, bool) {
     game.launcher_region = "USA";
     game.launcher_native_save_bytes = 32768;
     game.launcher_expose_widescreen = false;
+    configure_field_view(game);
 }
 }
 

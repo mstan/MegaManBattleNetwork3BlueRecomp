@@ -1,0 +1,38 @@
+format_version = 1
+id = "mmbn3-blue.field"
+version = "1.0.0"
+name = "Widescreen"
+description = "Show more of the world and Internet in wide and tall windows. Battles stay centered at their original aspect ratio."
+author = "gbarecomp"
+license = "MIT"
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "mmbn3-blue-us"
+rom_sha1 = "3d21905b6e860d39a00ba643779776de4c73c411"
+
+[[feature]]
+id = "widescreen"
+name = "Widescreen"
+group = "Presentation"
+default_enabled = true
+
+[[plugin]]
+feature = "widescreen"
+id = "mmbn3-blue.fit"
+
+[[option]]
+feature = "widescreen"
+id = "aspect"
+label = "Field view"
+type = "choice"
+default = "fit"
+
+[[option.choice]]
+value = "fit"
+label = "Fit to screen"
+
+[[option.choice]]
+value = "original"
+label = "Original"
