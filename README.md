@@ -72,7 +72,7 @@ Use the arrow keys to move, **X / Z** for A / B, **C / V** for L / R and **Enter
 
 ## Reporting problems
 
-[Open an issue](https://github.com/mstan/MegaManBattleNetwork3BlueRecomp/issues) with the commit you built, operating system, active mods and steps to reproduce the problem. Include where you were in the game, what you expected and what happened. Please leave game images and firmware out of attachments.
+[Report the problem in RAID](https://discord.gg/Ad9BwSzctP) with the commit you built, operating system, active mods and steps to reproduce the problem. Include where you were in the game, what you expected and what happened. Please leave game images and firmware out of attachments.
 
 <details>
 <summary>Build details and references</summary>
